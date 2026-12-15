@@ -1,128 +1,178 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>YoussefSign — Direct iOS IPA Signer</title>
-<style>
-  :root {
-    --bg: #070B14;
-    --card: #0F172A;
-    --border: #1E293B;
-    --cyan: #38BDF8;
-    --blue: #2563EB;
-    --text: #F8FAFC;
-    --muted: #94A3B8;
-  }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
-  body {
-    margin: 0; padding: 20px; background: var(--bg); color: var(--text);
-    display: flex; flex-direction: column; align-items: center; min-height: 100vh;
-  }
-  .container { width: 100%; max-width: 480px; }
-  .logo-wrap { text-align: center; margin-bottom: 20px; }
-  .logo-img {
-    width: 96px; height: 96px; border-radius: 24px;
-    box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
-    object-fit: cover;
-  }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 22px;
-    padding: 20px; box-shadow: 0 20px 45px rgba(0,0,0,0.55);
-  }
-  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
-  input[type="file"], input[type="password"], input[type="text"] {
-    width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
-    background: #090F1E; color: var(--text); font-size: 15px;
-  }
-  button.primary {
-    margin-top: 22px; width: 100%; padding: 15px; border: none; border-radius: 14px;
-    background: linear-gradient(135deg, var(--cyan), var(--blue));
-    color: #fff; font-size: 17px; font-weight: 700; cursor: pointer;
-  }
-  button.primary:disabled { opacity: 0.5; }
-  .result {
-    margin-top: 18px; padding: 16px; border-radius: 14px; background: #091326;
-    border: 1px solid #1D4ED8; display: none; text-align: center;
-  }
-  .install-btn {
-    display: block; margin-top: 12px; padding: 14px; border-radius: 12px;
-    background: #10B981; color: #fff; font-weight: 800; font-size: 16px;
-    text-decoration: none;
-  }
-  .dl-link { display: inline-block; margin-top: 10px; color: var(--cyan); font-size: 13px; }
-  .err { color: #F87171; font-size: 14px; margin-top: 12px; word-break: break-word; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>YoussefSign</title>
+  <style>
+    :root{--blue:#3897f0;--text:#111318;--muted:#89909a;--line:#e8ebf0;--sheet:rgba(248,249,251,.94)}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:#fff;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;overflow:hidden}
+    .topbar{height:104px;background:var(--blue);padding:12px 12px 10px;color:white}
+    .title-row{height:38px;display:flex;align-items:center;justify-content:space-between}
+    .brand{font-size:20px;font-weight:800;letter-spacing:-.4px}
+    .tabs{height:44px;display:flex;align-items:center;gap:3px}
+    .tab{border:0;border-radius:16px;background:transparent;color:rgba(255,255,255,.78);font-weight:700;padding:9px 12px;font-size:14px}
+    .tab.active{background:#fff;color:#2f86db}
+    .tab.active span{color:#ef3b48}
+    .tab.select{margin-left:auto;color:#fff}
+    .search-wrap{height:44px;padding:7px 12px;background:#fff;border-bottom:1px solid var(--line)}
+    .search{width:100%;height:30px;border:0;border-radius:8px;background:#f0f1f3;text-align:center;color:#9aa0a8;font-size:16px;outline:none}
+    .search::placeholder{color:#9aa0a8}
+    .content{position:absolute;top:148px;bottom:72px;width:100%;overflow-y:auto;background:#fff}
+    .row{height:76px;padding:10px 14px;display:flex;align-items:center;border-bottom:1px solid #f1f2f4;gap:12px}
+    .icon{width:56px;height:56px;border-radius:12px;object-fit:cover;background:linear-gradient(135deg,#bcdcff,#5ba7ef);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+    .row-main{min-width:0;flex:1}
+    .app-name{font-size:16px;font-weight:800;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .meta{font-size:12px;color:#7d8490;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .filename{font-size:11px;color:#adb2ba;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .chev{color:#c7ccd3;font-size:24px}
+    .empty{text-align:center;color:#9aa0a8;padding:70px 30px;font-size:14px}
+    .bottom{position:absolute;bottom:0;left:0;right:0;height:72px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:flex;background:rgba(250,250,252,.96);border-top:1px solid #e4e6ea;z-index:20}
+    .btab{flex:1;border:0;background:transparent;color:#9298a1;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+    .btab .bi{font-size:21px;line-height:21px}
+    .btab.active{color:var(--blue)}
+    .panel{display:none;padding:14px}
+    .panel.active{display:block}
+    .card{background:#f6f7f9;border:1px solid #eceef2;border-radius:14px;padding:14px;margin-bottom:12px}
+    .card h3{margin:0 0 10px;font-size:16px}
+    .field{width:100%;height:40px;border:1px solid #dde1e7;border-radius:9px;padding:0 10px;margin:7px 0;background:white;font-size:14px}
+    .btn{height:42px;border:0;border-radius:10px;background:var(--blue);color:white;font-weight:800;width:100%;margin-top:8px}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.22s;z-index:50}
+    .overlay.show{opacity:1;pointer-events:auto}
+    .sheet{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateY(110%);transition:.28s cubic-bezier(.2,.75,.25,1)}
+    .overlay.show .sheet{transform:translateY(0)}
+    .sheet-group{border-radius:14px;background:var(--sheet);overflow:hidden;backdrop-filter:blur(20px)}
+    .sheet button{width:100%;height:52px;border:0;border-bottom:1px solid #dddfe4;background:transparent;color:#1478df;font-size:17px}
+    .sheet button:last-child{border-bottom:0}
+    .sheet .destructive{color:#ff3b30}
+    .cancel{margin-top:8px;border-radius:14px!important;color:#1478df!important;font-weight:700;background:rgba(248,249,251,.96)!important}
+    .sign-sheet{position:absolute;inset:auto 0 0;height:min(78vh,620px);background:#f7f8fa;border-radius:18px 18px 0 0;padding:18px;transform:translateY(110%);transition:.28s;overflow-y:auto}
+    .overlay.show .sign-sheet{transform:translateY(0)}
+    .toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,20px);background:#25282d;color:white;border-radius:18px;padding:9px 14px;font-size:13px;opacity:0;transition:.2s;z-index:100}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+  </style>
 </head>
-  <body>
-  <div class="container">
-    <div class="logo-wrap">
-      <img src="/logo.jpeg" alt="YoussefSign" class="logo-img" />
-      <h2 style="margin: 12px 0 4px; font-size: 26px; font-weight: 800;">Youssef<span style="color:#38BDF8;">Sign</span></h2>
-      <p style="margin: 0; color: #94A3B8; font-size: 12px; letter-spacing: 3px; font-weight: 600;">DIRECT IOS IPA SIGNER</p>
-    </div>
-
-    <div class="card">
-      <form id="signForm">
-        <label>1. Unsigned .IPA File</label>
-        <input type="file" name="ipa" accept=".ipa" required />
-
-        <label>2. Apple Certificate (.p12)</label>
-        <input type="file" name="p12" accept=".p12,.pfx" required />
-
-        <label>3. Certificate Password</label>
-        <input type="password" name="password" placeholder="Enter .p12 password" />
-
-        <label>4. Provisioning Profile (.mobileprovision)</label>
-        <input type="file" name="mobileprovision" accept=".mobileprovision" required />
-
-        <label>5. Custom Bundle ID (Optional)</label>
-        <input type="text" name="bundle_id" placeholder="Leave blank to keep original" />
-
-        <button class="primary" type="submit" id="submitBtn">Sign &amp; Prepare Direct Install</button>
-      </form>
-
-      <div id="errBox" class="err"></div>
-
-      <div id="resultBox" class="result">
-        <div id="appInfo" style="font-weight:700;font-size:16px;"></div>
-        <a id="installBtn" class="install-btn" href="#">Direct Install to iPad / iPhone</a>
-        <a id="dlBtn" class="dl-link" href="#" download="YoussefSigned.ipa">Download Signed .IPA</a>
-      </div>
-    </div>
+<body>
+  <div id="appView">
+    <header class="topbar">
+      <div class="title-row"><div class="brand">YoussefSign</div></div>
+      <nav class="tabs">
+        <button class="tab active" data-state="unsigned"><span>Unsigned</span></button>
+        <button class="tab" data-state="signed">Signed</button>
+        <button class="tab" data-state="installed">Installed</button>
+        <button class="tab select">Select</button>
+      </nav>
+    </header>
+    <div class="search-wrap"><input id="search" class="search" placeholder="Search IPAs..."></div>
   </div>
+  <main class="content" id="list"></main>
 
-<script>
-document.getElementById('signForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById('submitBtn');
-  const errBox = document.getElementById('errBox');
-  const resBox = document.getElementById('resultBox');
-  btn.disabled = true;
-  btn.textContent = 'Signing IPA in Rust...';
-  errBox.textContent = '';
-  resBox.style.display = 'none';
+  <main class="content" id="panels" style="display:none">
+    <section class="panel" id="filePanel">
+      <div class="card"><h3>Import IPAs</h3><input id="ipaFile" class="field" type="file" accept=".ipa"><button class="btn" id="importIpa">Import .ipa</button></div>
+      <div class="card"><h3>Signing Files</h3><input id="p12File" class="field" type="file" accept=".p12,.pfx"><input id="provFile" class="field" type="file" accept=".mobileprovision"><input id="dylibFiles" class="field" type="file" accept=".dylib,.framework" multiple></div>
+    </section>
+    <section class="panel" id="appStorePanel">
+      <div class="card"><h3>App Sources</h3><input id="sourceUrl" class="field" placeholder="https://example.com/apps.json"><button class="btn" id="addSource">Add Source</button></div>
+    </section>
+    <section class="panel" id="downloadPanel">
+      <div class="card"><h3>Download IPA</h3><input id="downloadUrl" class="field" placeholder="Paste direct .ipa URL"><button class="btn" id="downloadIpa">Download</button></div>
+    </section>
+    <section class="panel" id="settingsPanel">
+      <div class="card"><h3>Certificates</h3><input class="field" placeholder="Saved .p12 certificates"></div>
+      <div class="card"><h3>Profiles</h3><input class="field" placeholder="Saved provisioning profiles"></div>
+      <div class="card"><h3>Branding</h3><div style="display:flex;align-items:center;gap:10px"><img src="/logo.jpeg" style="width:56px;height:56px;border-radius:12px"><b>YoussefSign</b></div></div>
+    </section>
+  </main>
 
-  try {
-    const formData = new FormData(e.target);
-    const res = await fetch('/api/sign', { method: 'POST', body: formData });
-    const data = await res.json();
-    if (!data.success) {
-      errBox.textContent = data.message;
-    } else {
-      document.getElementById('appInfo').textContent = `${data.app_name} (${data.bundle_id})`;
-      document.getElementById('installBtn').href = data.install_url;
-      document.getElementById('dlBtn').href = data.direct_ipa_url;
-      resBox.style.display = 'block';
-    }
-  } catch (err) {
-    errBox.textContent = 'Upload failed: ' + err.message;
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Sign & Prepare Direct Install';
+  <nav class="bottom">
+    <button class="btab" data-panel="file"><span class="bi">□</span><span>File</span></button>
+    <button class="btab active" data-panel="apps"><span class="bi">⌘</span><span>Apps</span></button>
+    <button class="btab" data-panel="appStore"><span class="bi">▥</span><span>AppStore</span></button>
+    <button class="btab" data-panel="download"><span class="bi">↓</span><span>Download</span></button>
+    <button class="btab" data-panel="settings"><span class="bi">⚙</span><span>Settings</span></button>
+  </nav>
+
+  <div class="overlay" id="overlay"><div class="sheet"><div class="sheet-group">
+    <button data-action="signature">Signature</button><button data-action="install">Install</button>
+    <button data-action="dylibs">Extract Dylibs</button><button data-action="details">Details</button>
+    <button data-action="share">Share</button><button class="destructive" data-action="delete">Delete</button>
+  </div><button class="cancel" data-action="cancel">Cancel</button></div></div>
+  <div class="overlay" id="signOverlay"><div class="sign-sheet">
+    <h3 style="text-align:center;margin:2px 0 14px">Signature</h3>
+    <input id="signName" class="field" placeholder="App Name"><input id="signBundle" class="field" placeholder="Bundle ID">
+    <input id="signVersion" class="field" placeholder="Version"><input id="signPassword" class="field" type="password" placeholder=".p12 password">
+    <button class="btn" id="signSelected">Sign IPA</button><button class="btn" id="closeSign" style="background:#a6adb6">Cancel</button>
+  </div></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+  let apps=[],state='unsigned',selected=null;
+  const list=document.getElementById('list'),toast=document.getElementById('toast');
+  function showToast(t){toast.textContent=t;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800)}
+  async function refresh(){
+    const r=await fetch('/api/apps');const d=await r.json();apps=d.apps||[];render();
   }
-});
-</script>
+  function render(){
+    const q=document.getElementById('search').value.toLowerCase();
+    const rows=apps.filter(a=>a.state===state&&(`${a.app_name} ${a.bundle_id} ${a.filename}`.toLower()).includes(q));
+    list.innerHTML=rows.length?rows.map(a=>`<div class="row" data-id="${a.id}">
+      <img class="icon" src="${a.has_icon?'/api/apps/'+a.id+'/icon':'/logo.jpeg'}">
+      <div class="row-main"><div class="app-name">${esc(a.app_name)}</div><div class="meta">V${esc(a.version)} | ${a.size_mb.toFixed(1)} MB | ${esc(a.bundle_id)}</div><div class="filename">${esc(a.filename)}</div></div><div class="chev">›</div>
+    </div>`).join(''):`<div class="empty">No ${state} apps</div>`;
+  }
+  function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  document.querySelectorAll('.tab[data-state]').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');state=t.dataset.state;render()});
+  document.getElementById('search').oninput=render;
+  list.onclick=e=>{const row=e.target.closest('.row');if(row){selected=apps.find(a=>a.id===row.dataset.id);document.getElementById('overlay').classList.add('show')}};
+  document.getElementById('overlay').onclick=e=>{if(e.target.id==='overlay'||e.target.dataset.action==='cancel')e.currentTarget.classList.remove('show')};
+  document.querySelectorAll('[data-action]').forEach(b=>b.onclick=async()=>{
+    if(!selected)return;
+    const action=b.dataset.action;if(action==='cancel')return;
+    document.getElementById('overlay').classList.remove('show');
+    if(action==='delete'){await fetch('/api/apps/'+selected.id+'/delete',{method:'POST'});showToast('Deleted');refresh()}
+    if(action==='details'){const d=await(await fetch('/api/apps/'+selected.id+'/details')).json();alert(`${d.app_name||''}\n${d.bundle_id||''}\nVersion ${d.version||''}`)}
+    if(action==='dylibs'){const d=await(await fetch('/api/apps/'+selected.id+'/dylibs')).json();showToast(d.dylibs?.length?d.dylibs.length+' dylibs/frameworks found':'No embedded dylibs found')}
+    if(action==='share'){location.href='/files/'+selected.state+'/'+selected.id+'/app.ipa'}
+    if(action==='install'){location.href='itms-services://?action=download-manifest&url='+encodeURIComponent(location.origin+'/manifest/'+selected.id+'/manifest.plist')}
+    if(action==='signature'){
+      document.getElementById('signName').value=selected.app_name;document.getElementById('signBundle').value=selected.bundle_id;document.getElementById('signVersion').value=selected.version;
+      document.getElementById('signOverlay').classList.add('show');
+    }
+  });
+  document.getElementById('closeSign').onclick=()=>document.getElementById('signOverlay').classList.remove('show');
+  document.getElementById('signOverlay').onclick=e=>{if(e.target.id==='signOverlay')e.currentTarget.classList.remove('show')};
+  document.getElementById('importIpa').onclick=async()=>{
+    const f=document.getElementById('ipaFile').files[0];if(!f)return showToast('Choose an .ipa');
+    const fd=new FormData();fd.append('ipa',f);const d=await(await fetch('/api/import',{method:'POST',body:fd})).json();
+    if(d.success){showToast('IPA imported');refresh()}else showToast(d.message||'Import failed');
+  };
+  document.getElementById('downloadIpa').onclick=async()=>{
+    const url=document.getElementById('downloadUrl').value.trim();if(!url)return;
+    const d=await(await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})})).json();
+    if(d.success){showToast('Download complete');refresh()}else showToast(d.message||'Download failed');
+  };
+  document.getElementById('addSource').onclick=async()=>{
+    const url=document.getElementById('sourceUrl').value.trim();if(!url)return;
+    const d=await(await fetch('/api/source',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})})).json();
+    showToast(d.name||d.sourceName||'App source loaded');
+  };
+  document.querySelectorAll('.btab').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.btab').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    const p=b.dataset.panel;if(p==='apps'){document.getElementById('appView').style.display='block';document.getElementById('list').style.display='block';document.getElementById('panels').style.display='none'}
+    else{document.getElementById('appView').style.display='none';document.getElementById('list').style.display='none';document.getElementById('panels').style.display='block';document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(p+'Panel')?.classList.add('active')}
+  });
+  document.getElementById('signSelected').onclick=async()=>{
+    const p12=document.getElementById('p12File').files[0],prov=document.getElementById('provFile').files[0];
+    if(!p12||!prov||!selected)return showToast('Choose .p12 and .mobileprovision');
+    const fd=new FormData();fd.append('ipa',await fetch('/files/'+selected.state+'/'+selected.id+'/app.ipa').then(r=>r.blob()),'app.ipa');fd.append('p12',p12);fd.append('mobileprovision',prov);
+    fd.append('password',document.getElementById('signPassword').value);fd.append('bundle_id',document.getElementById('signBundle').value);
+    const d=await(await fetch('/api/sign',{method:'POST',body:fd})).json();
+    document.getElementById('signOverlay').classList.remove('show');
+    if(d.success){showToast('Signed successfully');refresh()}else showToast(d.message||'Signing failed');
+  };
+  refresh();
+  </script>
 </body>
 </html>
-

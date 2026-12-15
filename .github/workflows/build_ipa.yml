@@ -1,0 +1,56 @@
+name: Build YoussefSign IPA
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust iOS target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-apple-ios
+
+      - name: Build Rust static library
+        run: cargo build --release --target aarch64-apple-ios --lib
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Archive YoussefSign
+        run: |
+          mkdir -p build
+          xcodebuild \
+            -project YoussefSign.xcodeproj \
+            -scheme YoussefSign \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/YoussefSign.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO
+
+      - name: Package YoussefSign.ipa
+        run: |
+          rm -rf Payload
+          mkdir Payload
+          cp -R build/YoussefSign.xcarchive/Products/Applications/YoussefSign.app Payload/
+          zip -qry YoussefSign.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YoussefSign-IPA
+          path: YoussefSign.ipa
