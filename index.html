@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>YoussefSign — Direct iOS IPA Signer</title>
+<style>
+  :root {
+    --bg: #070B14;
+    --card: #0F172A;
+    --border: #1E293B;
+    --cyan: #38BDF8;
+    --blue: #2563EB;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
+  body {
+    margin: 0; padding: 20px; background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+  }
+  .container { width: 100%; max-width: 480px; }
+  .logo-wrap { text-align: center; margin-bottom: 20px; }
+  .logo-img {
+    width: 96px; height: 96px; border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
+    object-fit: cover;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+    padding: 20px; box-shadow: 0 20px 45px rgba(0,0,0,0.55);
+  }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+  input[type="file"], input[type="password"], input[type="text"] {
+    width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+    background: #090F1E; color: var(--text); font-size: 15px;
+  }
+  button.primary {
+    margin-top: 22px; width: 100%; padding: 15px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: #fff; font-size: 17px; font-weight: 700; cursor: pointer;
+  }
+  button.primary:disabled { opacity: 0.5; }
+  .result {
+    margin-top: 18px; padding: 16px; border-radius: 14px; background: #091326;
+    border: 1px solid #1D4ED8; display: none; text-align: center;
+  }
+  .install-btn {
+    display: block; margin-top: 12px; padding: 14px; border-radius: 12px;
+    background: #10B981; color: #fff; font-weight: 800; font-size: 16px;
+    text-decoration: none;
+  }
+  .dl-link { display: inline-block; margin-top: 10px; color: var(--cyan); font-size: 13px; }
+  .err { color: #F87171; font-size: 14px; margin-top: 12px; word-break: break-word; }
+</style>
+</head>
+  <body>
+  <div class="container">
+    <div class="logo-wrap">
+      <img src="/logo.jpeg" alt="YoussefSign" class="logo-img" />
+      <h2 style="margin: 12px 0 4px; font-size: 26px; font-weight: 800;">Youssef<span style="color:#38BDF8;">Sign</span></h2>
+      <p style="margin: 0; color: #94A3B8; font-size: 12px; letter-spacing: 3px; font-weight: 600;">DIRECT IOS IPA SIGNER</p>
+    </div>
+
+    <div class="card">
+      <form id="signForm">
+        <label>1. Unsigned .IPA File</label>
+        <input type="file" name="ipa" accept=".ipa" required />
+
+        <label>2. Apple Certificate (.p12)</label>
+        <input type="file" name="p12" accept=".p12,.pfx" required />
+
+        <label>3. Certificate Password</label>
+        <input type="password" name="password" placeholder="Enter .p12 password" />
+
+        <label>4. Provisioning Profile (.mobileprovision)</label>
+        <input type="file" name="mobileprovision" accept=".mobileprovision" required />
+
+        <label>5. Custom Bundle ID (Optional)</label>
+        <input type="text" name="bundle_id" placeholder="Leave blank to keep original" />
+
+        <button class="primary" type="submit" id="submitBtn">Sign &amp; Prepare Direct Install</button>
+      </form>
+
+      <div id="errBox" class="err"></div>
+
+      <div id="resultBox" class="result">
+        <div id="appInfo" style="font-weight:700;font-size:16px;"></div>
+        <a id="installBtn" class="install-btn" href="#">Direct Install to iPad / iPhone</a>
+        <a id="dlBtn" class="dl-link" href="#" download="YoussefSigned.ipa">Download Signed .IPA</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+document.getElementById('signForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  const errBox = document.getElementById('errBox');
+  const resBox = document.getElementById('resultBox');
+  btn.disabled = true;
+  btn.textContent = 'Signing IPA in Rust...';
+  errBox.textContent = '';
+  resBox.style.display = 'none';
+
+  try {
+    const formData = new FormData(e.target);
+    const res = await fetch('/api/sign', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!data.success) {
+      errBox.textContent = data.message;
+    } else {
+      document.getElementById('appInfo').textContent = `${data.app_name} (${data.bundle_id})`;
+      document.getElementById('installBtn').href = data.install_url;
+      document.getElementById('dlBtn').href = data.direct_ipa_url;
+      resBox.style.display = 'block';
+    }
+  } catch (err) {
+    errBox.textContent = 'Upload failed: ' + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sign & Prepare Direct Install';
+  }
+});
+</script>
+</body>
+</html>
+
